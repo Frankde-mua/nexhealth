@@ -18,8 +18,8 @@ export function fulfilment(s,u,a,now=new Date().toISOString()){
  }else if(a.type==='ops.issueStock'){
   check(a.attested===true,'Actual handover attestation required');const b=s.inventory.find(x=>x.id===a.batchId&&x.owner===u.id);
   check(b&&same(b.medication,p.medication)&&same(b.strength,p.strength)&&b.expiry>now.slice(0,10)&&b.quantity>=qty,'Matching unexpired stock required');
-  b.quantity-=qty;b.history.push({actor:u.id,time:now,action:`Actual handover: ${qty}`});
-  s.stock_movements.push({id:randomUUID(),owner:u.id,prescriptionId:p.id,batchId:b.id,quantity:qty,kind:'issue',time:now,actor:u.id});
+  const previousBalance=b.quantity;b.quantity-=qty;b.history.push({actor:u.id,time:now,action:`Actual handover: ${qty}`});
+  s.stock_movements.push({id:randomUUID(),owner:u.id,prescriptionId:p.id,batchId:b.id,quantity:qty,previousBalance,newBalance:b.quantity,medicineCode:b.medicineCode,batch:b.batch,kind:'issue',time:now,actor:u.id});
  }else throw Error('Unknown fulfilment action');
 }
 export function networkAdvance(s,u,a,now=new Date().toISOString()){

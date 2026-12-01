@@ -57,3 +57,9 @@ Inventory receipt and collapsible batch adjustments above medicine catalogue; re
 ## v0.9.1.1
 Compact consultation billing, medicine lookup dialog and local loading indicators. Medicine selection fills Materials; source fees are not automatically applied to invoice fees.
 v0.9.1.2: manual receipt modal, private medicine creation, shared lookup, stock movement history. Existing full-offer verified replenishment receipt retained. Partial receipt within one offer and dedicated edit/issue modals pending.
+
+### 0.9.1.3
+Partial replenishment receipts use expected received quantity to reject stale submissions. Stock issue and adjustment dialogs record batch balances; historical movements without balances remain unknown. Edit is restricted to practice-created medicines. Full frontend and live database validation require installed dependencies and a test database.
+
+### v0.9.1.5
+Embedded SVG sidebar icons and shared animated NexHealth loading component for startup, authentication, existing inline loading states, clinical draft processing and regional settings. Reduced-motion preference supported. No database changes. Cached page navigation remains immediate; no artificial delay. Full browser verification requires installed frontend dependencies.
