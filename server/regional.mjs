@@ -1,0 +1,17 @@
+import {randomUUID} from 'node:crypto';
+import {alerts} from './network.mjs';
+export const countries=Object.fromEntries('DZ:DZD AO:AOA BJ:XOF BW:BWP BF:XOF BI:BIF CV:CVE CM:XAF CF:XAF TD:XAF KM:KMF CG:XAF CD:CDF CI:XOF DJ:DJF EG:EGP GQ:XAF ER:ERN SZ:SZL ET:ETB GA:XAF GM:GMD GH:GHS GN:GNF GW:XOF KE:KES LS:LSL LR:LRD LY:LYD MG:MGA MW:MWK ML:XOF MR:MRU MU:MUR MA:MAD MZ:MZN NA:NAD NE:XOF NG:NGN RW:RWF ST:STN SN:XOF SC:SCR SL:SLE SO:SOS ZA:ZAR SS:SSP SD:SDG TZ:TZS TG:XOF TN:TND UG:UGX ZM:ZMW ZW:ZWG'.split(' ').map(x=>x.split(':')));
+export const currencies=[...new Set([...Object.values(countries),'USD','EUR'])].sort();
+export const settings=(s,id)=>s.organisation_settings?.find(x=>x.owner===id)||{country:'ZA',currency:'ZAR'};
+const check=(v,m)=>{if(!v)throw Error(m)};
+export function regionalView(s,u){return {countries,currencies,settings:settings(s,u.id),payments:(s.payment_transactions||[]).filter(x=>x.owner===u.id),runs:(s.automation_runs||[]).filter(x=>x.owner===u.id).slice(-20),notifications:(s.notifications||[]).filter(x=>x.owner===u.id)};}
+export function regionalAction(s,u,a,now=new Date().toISOString()){
+ check(u?.verified&&['practice','pharmacy'].includes(u.role),'Verified provider required');
+ if(a.type==='settings'){check(Object.hasOwn(countries,a.country)&&currencies.includes(a.currency),'Invalid region');s.organisation_settings??=[];const old=settings(s,u.id);s.organisation_settings=s.organisation_settings.filter(x=>x.owner!==u.id);s.organisation_settings.push({id:u.id,owner:u.id,country:a.country,currency:a.currency,updated:now});s.events.push({actor:u.id,time:now,message:`Regional settings ${old.country}/${old.currency} to ${a.country}/${a.currency}`});return;}
+ check(u.role==='practice','Practice required');s.payment_transactions??=[];s.payment_events??=[];
+ const invoice=(s.invoices||[]).find(x=>x.id===a.invoiceId&&x.owner===u.id);check(invoice,'Invoice not found');
+ if(a.type==='demo.start'){check(invoice.status==='open'&&Number.isSafeInteger(a.amountCents)&&a.amountCents>0&&a.amountCents<=invoice.amountCents-invoice.paidCents,'Invalid amount');const p={id:randomUUID(),owner:u.id,invoiceId:invoice.id,currency:invoice.currency||'ZAR',amountCents:a.amountCents,status:'pending',mode:'demo',created:now};s.payment_transactions.push(p);return;}
+ const p=s.payment_transactions.find(x=>x.id===a.id&&x.owner===u.id&&x.invoiceId===invoice.id);check(p&&p.status==='pending','Pending payment required');check(['demo.success','demo.fail'].includes(a.type),'Unknown action');p.status=a.type==='demo.success'?'simulated-success':'simulated-failure';p.completed=now;s.payment_events.push({id:randomUUID(),owner:u.id,paymentId:p.id,status:p.status,time:now}); // Never credit real invoice balances with simulated money.
+}
+export function monitorRegional(s,now=new Date().toISOString()){
+ s.automation_runs??=[];s.notifications??=[];const bucket=now.slice(0,13);const all=alerts(s,Date.parse(now));for(const u of s.users.filter(u=>u.verified&&u.role==='practice')){const id=u.id+':'+bucket;if(s.automation_runs.some(x=>x.id===id))continue;const own=all.filter(a=>s.requests.some(r=>r.id===a.requestId&&r.owner===u.id));const stock=(s.inventory||[]).filter(x=>x.owner===u.id&&(x.quantity<=5||x.expiry<=now.slice(0,10))).map(x=>({requestId:x.id,message:x.quantity<=5?'Low stock':'Expired stock'}));const items=[...own,...stock];s.automation_runs.push({id,owner:u.id,time:now,count:items.length});for(const a of items)s.notifications.push({id:randomUUID(),owner:u.id,time:now,...a});}}
