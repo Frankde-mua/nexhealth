@@ -50,3 +50,9 @@ Stop recording automatically uploads audio and requests clinical and structured 
 
 ## v0.9.0.7 initial medication agent
 Regional settings nested under practice Maintenance. Separate fulfilment page removed for practices; existing offer transitions retained. Configure monitoring in AI Medication Manager. The minute-based rules monitor unexpired stock across batches; approve shortage requests with an authorised prescription reference. Replenishment receipt requires full offer quantity confirmation and updates inventory atomically. Policies and alerts persist in PostgreSQL state JSONB. Existing AI summary remains optional. No external courier integration, autonomous supplier follow-up, quotation comparison, or payment automation is implemented. Partial receipts within one offer are not supported. Browser and live database testing required.
+
+### v0.9.1.0
+Inventory receipt and collapsible batch adjustments above medicine catalogue; responsive layout, stock summary, monitoring dialog and catalogue refresh after stock changes. No database schema changes.
+
+## v0.9.1.1
+Compact consultation billing, medicine lookup dialog and local loading indicators. Medicine selection fills Materials; source fees are not automatically applied to invoice fees.
