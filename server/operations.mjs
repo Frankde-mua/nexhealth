@@ -6,9 +6,9 @@ const check=(v,m)=>{if(!v)throw Error(m)};
 const text=(v,n=200)=>typeof v==='string'&&v.trim()&&v.length<=n;
 const integer=(v,min=1,max=1000000)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const keys=['prescriptions','invoices','inventory','stock_movements'];
-export function operationsView(s,u){return {...Object.fromEntries(keys.map(k=>[k,u.verified&&u.role==='practice'?(s[k]||[]).filter(x=>x.owner===u.id):[]])),currency:settings(s,u.id).currency}}
+export function operationsView(s,u){return {...Object.fromEntries(keys.map(k=>[k,u.verified&&(u.role==='practice'||(u.role==='pharmacy'&&['inventory','stock_movements'].includes(k)))?(s[k]||[]).filter(x=>x.owner===u.id):[]])),currency:settings(s,u.id).currency}}
 export function operationsAction(s,u,a,now=new Date().toISOString()){
- check(u.verified&&u.role==='practice','Verified practice required');for(const k of keys)s[k]??=[];
+ check(u.verified&&(u.role==='practice'||(u.role==='pharmacy'&&['ops.stock','ops.issueInventory','ops.adjust'].includes(a.type))),'Operation not permitted');if(u.role==='pharmacy'&&a.type==='ops.stock')check(text(a.medicineCode),'Medicine code required');for(const k of keys)s[k]??=[];
  const create=(k,data)=>{const x={id:randomUUID(),owner:u.id,...data,history:[{actor:u.id,time:now,action:'Created'}]};s[k].push(x);return x};
  const own=k=>{const x=s[k].find(x=>x.id===a.id&&x.owner===u.id);check(x,'Record not found');return x};
  const audit=(x,action)=>x.history.push({actor:u.id,time:now,action});

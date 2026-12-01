@@ -1,4 +1,4 @@
-import {seedMedicines,medicinePage,createMedicine,editMedicine} from './medicines.mjs';
+import {seedMedicines,medicinePage,createMedicine,editMedicine,setMedicinePrices} from './medicines.mjs';
 import {catalogue} from './catalogue.mjs';
 import pg from 'pg';
 import {readFile} from 'node:fs/promises';
@@ -41,5 +41,5 @@ export async function openStore(initial){
  const saveRecording=async(id,consultation,mime,audio)=>pool.query('INSERT INTO recordings VALUES ($1,$2,$3,$4)',[id,consultation,mime,audio]);
  const getRecording=async(id,consultation)=>(await pool.query('SELECT mime,audio FROM recordings WHERE id=$1 AND consultation=$2',[id,consultation])).rows[0];
  const deleteRecording=async(id)=>pool.query('DELETE FROM recordings WHERE id=$1',[id]);
- return {editMedicine:(u,a)=>editMedicine(pool,u,a),createMedicine:(u,a)=>createMedicine(pool,u,a),medicinePage:(s,u,q,o)=>medicinePage(pool,s,u,q,o),lookupMedicine:async (code,u)=>(await pool.query('SELECT * FROM medicine_master WHERE code=$1 AND (owner IS NULL OR owner=$2)',[code,u.id])).rows[0],manageCatalogue:catalogue(pool,transaction),read,tx,searchCodes,lookupCode,saveRecording,getRecording,deleteRecording};
+ return {setMedicinePrices:(u,a)=>setMedicinePrices(pool,u,a),editMedicine:(u,a)=>editMedicine(pool,u,a),createMedicine:(u,a)=>createMedicine(pool,u,a),medicinePage:(s,u,q,o)=>medicinePage(pool,s,u,q,o),lookupMedicine:async (code,u)=>(await pool.query('SELECT * FROM medicine_master WHERE code=$1 AND (owner IS NULL OR owner=$2)',[code,u.id])).rows[0],manageCatalogue:catalogue(pool,transaction),read,tx,searchCodes,lookupCode,saveRecording,getRecording,deleteRecording};
 }

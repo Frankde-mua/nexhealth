@@ -63,3 +63,6 @@ Partial replenishment receipts use expected received quantity to reject stale su
 
 ### v0.9.1.5
 Embedded SVG sidebar icons and shared animated NexHealth loading component for startup, authentication, existing inline loading states, clinical draft processing and regional settings. Reduced-motion preference supported. No database changes. Cached page navigation remains immediate; no artificial delay. Full browser verification requires installed frontend dependencies.
+
+## v0.9.2.0 — Pharmacy inventory
+Verified pharmacies can access their own inventory, receive and issue stock, adjust batches and view movement history. Stock and custom medicine entries remain scoped to the registered provider ID; new providers start with no stock. The central medicine catalogue remains a read-only reference, not shared stock. Organisation-specific cost and selling prices are stored in the new medicine_prices table, created automatically at startup. Existing practice workflows are retained. Supplier management, sales, reservations, notifications and AI pharmacy monitoring are deferred. This release does not implement multi-user organisation membership or independent physical databases. Live PostgreSQL and browser testing are required before production use.
