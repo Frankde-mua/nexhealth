@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {apply,checkPassword,hashPassword} from './network.mjs';
+import {salesAction} from './pharmacy-sales.mjs';
+import {receiveReplenishment} from './medication-agent.mjs';
+import {reports,stocktake} from './pharmacy-reports.mjs';
+import {pharmacyNotifications,markPharmacyNotifications} from './pharmacy-notifications.mjs';
+const now='2026-12-01T12:00:00Z';
+test('purchase request through notifications, reservation, retail sale, dispatch and partial receipt',()=>{
+ const p={id:'practice',role:'practice',verified:true},q={id:'pharmacy',role:'pharmacy',verified:true},other={...q,id:'other'};
+ const b={id:'batch',owner:q.id,medicineCode:'DEMO01',medication:'Demo',strength:'',batch:'A',expiry:'2030-01-01',quantity:10,history:[]};
+ const s={users:[p,q,other],inventory:[b],requests:[],events:[]};
+ apply(s,p,{type:'create',kind:'purchase',name:'Demo',strength:'',location:'Area',prescriptionRef:'ref',required:8,urgency:'Routine',authorized:true,medicineCode:'DEMO01'},now);
+ const r=s.requests[0];assert.equal(pharmacyNotifications(s,q)[0].kind,'purchase');markPharmacyNotifications(s,q,{action:'read',id:r.id});assert.equal(pharmacyNotifications(s,q)[0].read,true);assert.equal(pharmacyNotifications(s,other)[0].read,false);
+ apply(s,q,{type:'offer',id:r.id,qty:8,batch:'A',expiry:b.expiry,eligible:true,unitPriceCents:500},now);const a={id:r.id,offerId:r.offers[0].id};apply(s,p,{...a,type:'approve'},now);
+ const m={code:'DEMO01',english:'Demo',selling_cents:500,cost_cents:300};const sale={action:'sale',requestId:'sale',attested:true,lines:[{batchId:b.id,quantity:3,expectedPrice:500}]};assert.throws(()=>salesAction(s,q,sale,[m],now));sale.lines[0].quantity=2;salesAction(s,q,sale,[m],now);assert.equal(b.quantity,8);
+ stocktake(s,q,{action:'count',batchId:b.id,count:7},now);assert.throws(()=>stocktake(s,q,{action:'approve',batchId:b.id,id:s.stocktakes[0].id,attested:true,reason:'Count'},now));
+ for(let i=0;i<3;i++)apply(s,q,{...a,type:'advance',expectedStage:i,attested:true},now);assert.equal(b.quantity,0);
+ receiveReplenishment(s,p,{...a,attested:true,quantity:3,expectedReceived:0},now);assert.throws(()=>receiveReplenishment(s,p,{...a,attested:true,quantity:3,expectedReceived:0},now));receiveReplenishment(s,p,{...a,attested:true,quantity:5,expectedReceived:3},now);
+ assert.equal(s.inventory.find(x=>x.owner===p.id).quantity,8);assert.equal(reports(s,q,[m],'','',now).sales[0].profitCents,400);assert.equal(reports(s,other).sales.length,0);
+});
+test('malformed password hashes and impossible report dates fail safely',()=>{assert.equal(checkPassword('demo','invalid'),false);assert.equal(checkPassword('demo',hashPassword('demo')),true);assert.throws(()=>reports({}, {id:'q',role:'pharmacy',verified:true},[],'2026-02-30'),/Invalid date/);});

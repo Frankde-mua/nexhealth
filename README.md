@@ -66,3 +66,28 @@ Embedded SVG sidebar icons and shared animated NexHealth loading component for s
 
 ## v0.9.2.0 — Pharmacy inventory
 Verified pharmacies can access their own inventory, receive and issue stock, adjust batches and view movement history. Stock and custom medicine entries remain scoped to the registered provider ID; new providers start with no stock. The central medicine catalogue remains a read-only reference, not shared stock. Organisation-specific cost and selling prices are stored in the new medicine_prices table, created automatically at startup. Existing practice workflows are retained. Supplier management, sales, reservations, notifications and AI pharmacy monitoring are deferred. This release does not implement multi-user organisation membership or independent physical databases. Live PostgreSQL and browser testing are required before production use.
+
+### v0.9.2.1
+Pharmacy request notifications use five-second polling, durable request history and tenant-specific read receipts. Existing verified pharmacies see historical requests; new approvals see requests since approval. Preferences are session-only. No email delivery.
+
+### v0.9.2.2 Supplier Management
+Verified pharmacies have Suppliers and Supplier orders pages. Orders are single-medicine drafts, manually placed, partially or fully received, or cancelled. Physical receipt requires invoice reference, batch, expiry and quantity. Receipt and stock movement are committed together using the existing transaction. Supplier and order records are owner-scoped and persisted in automatically created PostgreSQL tables. No supplier email transmission, payments or accounting integration. Offline pharmacy notifications remain deferred. Backend tests and TSX syntax checked; full frontend build and live database/browser verification pending.
+
+## v0.9.2.3
+Pharmacy sales: customer records, multi-line batch sales, configured selling prices, manual payments, PDF invoices and unpaid full financial credits. No automatic restocking or paid refunds. Verify dispensing authorisation and tax compliance before live use.
+
+### v0.9.2.4 — Network stock fulfilment
+Offers must match an owned batch by medicine description, strength, batch and expiry. Acceptance reserves stock; dispatch requires confirmation and deducts it. Undispatched offers may be cancelled. Sales, issues and adjustments respect reservations. Non-prescription-linked new network deliveries use confirmed partial inventory receipts; linked prescriptions retain the external handover workflow. Existing accepted offers without batch linkage require cancellation and re-offer before dispatch; already dispatched legacy deliveries need reconciliation. No email delivery added. Test in a staging database before production.
+
+## v0.9.2.5 Pharmacy AI Medication Manager
+Rule-based pharmacy stock monitoring, 30-day expiry warnings and incoming request matching exclude reserved and expired stock. No automatic orders or dispatch. Configure thresholds in Inventory. Offline email remains deferred.
+
+### v0.9.2.6 Pharmacy reports and stocktaking
+Verified pharmacies can record batch counts, approve or cancel pending counts, and export reports as CSV. Approval checks stock changes and reservations; existing expired-stock adjustment restrictions apply. Stocktakes persist in a new PostgreSQL table. Current valuation uses current configured costs; sales profit uses cost captured at sale time (older sales without costs show Not recorded). Date filters apply to sales, supplier orders, network offers (request creation date), and movements, not current stock. No independent second approver is enforced. No email changes.
+
+## v0.9.3.0 - System integration and stabilisation
+- Added cross-module backend regression tests for purchase notifications, tenant isolation, reservation protection, sales, stocktaking, dispatch, partial receipts and reporting.
+- Reject malformed password hashes, impossible report dates and expired batches at dispatch.
+- No schema or environment changes. Offline email remains deferred.
+- Verification: 39 backend tests passed; TSX transpilation syntax and server syntax passed. Full frontend build blocked by unavailable dependencies in build environment. Live PostgreSQL and browser tests not performed.
+- Before production: run npm install, npm test, npm run build; use a separate staging database and fictional records to test registration, approval, both provider roles, notification filters, supplier receipts, sales/PDFs, donation and purchase dispatch/receipt, stocktake, reports, logout and reload persistence. Verify clinical consent, recording and billing separately. Back up the database before deployment. This is not a production security or regulatory certification.
