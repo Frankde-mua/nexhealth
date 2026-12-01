@@ -56,3 +56,4 @@ Inventory receipt and collapsible batch adjustments above medicine catalogue; re
 
 ## v0.9.1.1
 Compact consultation billing, medicine lookup dialog and local loading indicators. Medicine selection fills Materials; source fees are not automatically applied to invoice fees.
+v0.9.1.2: manual receipt modal, private medicine creation, shared lookup, stock movement history. Existing full-offer verified replenishment receipt retained. Partial receipt within one offer and dedicated edit/issue modals pending.
