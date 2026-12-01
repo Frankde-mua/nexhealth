@@ -47,3 +47,6 @@ Compact invoice grid with modal tariff/ICD lookup, selectable rows, duplicate/de
 
 ## v0.9.0.5
 Stop recording automatically uploads audio and requests clinical and structured drafts. Confirm diagnosis and plan, then select patient and consultation in Billing, review source draft and enter confirmed performed procedures one per line. Exact unique tariff descriptions prefill fees; unmatched or ambiguous lines require manual selection. Linked invoices reject duplicates. Existing AI configuration required. Browser and live API testing pending.
+
+## v0.9.0.7 initial medication agent
+Regional settings nested under practice Maintenance. Separate fulfilment page removed for practices; existing offer transitions retained. Configure monitoring in AI Medication Manager. The minute-based rules monitor unexpired stock across batches; approve shortage requests with an authorised prescription reference. Replenishment receipt requires full offer quantity confirmation and updates inventory atomically. Policies and alerts persist in PostgreSQL state JSONB. Existing AI summary remains optional. No external courier integration, autonomous supplier follow-up, quotation comparison, or payment automation is implemented. Partial receipts within one offer are not supported. Browser and live database testing required.

@@ -1,6 +1,6 @@
 {
   "name": "nexhealth",
-  "version": "0.9.0-5",
+  "version": "0.9.0-7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "pdfkit": "^0.16.0",
     "pg": "^8.13.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "pdfkit": "^0.16.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
