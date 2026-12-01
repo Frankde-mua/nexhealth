@@ -6,3 +6,18 @@
 /* Nested maintenance navigation, scoped to the sidebar. */
 .maintenance-nav{border-radius:8px;min-width:0}.maintenance-nav.expanded{background:#20545b55}.maintenance-nav .nav{width:100%;white-space:normal}.maintenance-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px}.maintenance-children{padding-left:12px;padding-bottom:6px}.maintenance-leaf{padding-left:22px;font-size:13px}.maintenance-nav .nav.active{background:#20545b;color:white}
 @media(max-width:800px){aside{flex-wrap:wrap;overflow:visible;align-items:flex-start}.maintenance-nav{min-width:170px}.maintenance-nav.expanded{flex-basis:100%}}
+
+/* Consultation-to-billing panel: scoped layout only. */
+.consultation-billing{display:grid;gap:16px;margin:20px 0;padding:24px;min-width:0}
+.consultation-billing h3{margin:0;font-size:18px}
+.consultation-billing label{gap:8px;font-weight:600;min-width:0}
+.consultation-billing select,.consultation-billing textarea{width:100%;min-width:0;font:inherit;font-weight:400}
+.consultation-billing textarea{display:block;min-height:120px;resize:vertical;padding:12px;border:1px solid #b9cbd0;border-radius:8px;color:#17343e;background:white;line-height:1.5}
+.consultation-billing details{padding:12px 14px;border:1px solid #dce6e8;border-radius:8px;background:#f4f7f8;overflow-wrap:anywhere}
+.consultation-billing summary{cursor:pointer;font-weight:600}
+.consultation-billing details p{margin:12px 0 0;line-height:1.6}
+.consultation-billing-actions{display:flex;justify-content:flex-end}
+.consultation-billing button:disabled{opacity:.5;cursor:not-allowed}
+.consultation-billing textarea:focus-visible{outline:3px solid #e6a63c;outline-offset:2px}
+@media(max-width:600px){.consultation-billing{padding:16px;gap:14px}.consultation-billing-actions button{width:100%}}
+.agent-overlay{position:fixed;inset:0;background:#102b3566;z-index:1000;display:grid;place-items:center;padding:20px;overflow:auto}.agent-dialog{width:min(100%,560px);max-height:90vh;overflow:auto}.agent-form{display:grid;gap:14px;max-width:640px}.agent-form label{display:grid;gap:6px}.agent-form input[type=checkbox]{width:auto;justify-self:start}
