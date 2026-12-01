@@ -13,7 +13,7 @@ export function fulfilment(s,u,a,now=new Date().toISOString()){
  const qty=a.quantity;check(Number.isSafeInteger(qty)&&qty>0&&qty<=p.quantity-direct-reserved,'Quantity exceeds uncommitted prescription balance');
  if(a.type==='ops.requestStock'){
   check(['donation','purchase'].includes(a.kind),'Invalid request kind');
-  apply(s,u,{type:'create',name:p.medication,strength:p.strength,required:qty,location:a.location,urgency:a.urgency,kind:a.kind,prescriptionRef:p.id,authorized:a.attested},now);
+  apply(s,u,{type:'create',medicineCode:p.medicineCode,name:p.medication,strength:p.strength,required:qty,location:a.location,urgency:a.urgency,kind:a.kind,prescriptionRef:p.id,authorized:a.attested},now);
   s.requests.at(-1).linkedPrescription=p.id;
  }else if(a.type==='ops.issueStock'){
   check(a.attested===true,'Actual handover attestation required');const b=s.inventory.find(x=>x.id===a.batchId&&x.owner===u.id);

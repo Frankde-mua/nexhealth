@@ -21,3 +21,4 @@
 .consultation-billing textarea:focus-visible{outline:3px solid #e6a63c;outline-offset:2px}
 @media(max-width:600px){.consultation-billing{padding:16px;gap:14px}.consultation-billing-actions button{width:100%}}
 .agent-overlay{position:fixed;inset:0;background:#102b3566;z-index:1000;display:grid;place-items:center;padding:20px;overflow:auto}.agent-dialog{width:min(100%,560px);max-height:90vh;overflow:auto}.agent-form{display:grid;gap:14px;max-width:640px}.agent-form label{display:grid;gap:6px}.agent-form input[type=checkbox]{width:auto;justify-self:start}
+.medicine-table{border-collapse:collapse;width:100%;white-space:nowrap;margin:16px 0}.medicine-table th,.medicine-table td{padding:12px;border-bottom:1px solid #dce5e8;text-align:left}.medicine-picker{display:grid;gap:10px;min-width:240px}.medicine-picker select{max-width:100%;width:100%}
