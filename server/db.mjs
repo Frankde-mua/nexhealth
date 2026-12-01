@@ -1,3 +1,4 @@
+import {seedMedicines,medicinePage} from './medicines.mjs';
 import {catalogue} from './catalogue.mjs';
 import pg from 'pg';
 import {readFile} from 'node:fs/promises';
@@ -25,6 +26,7 @@ export async function openStore(initial){
   await c.query("CREATE UNIQUE INDEX IF NOT EXISTS icd10_pending_unique ON icd10_submissions(code) WHERE status='pending'");
   await c.query("CREATE TABLE IF NOT EXISTS icd10_audit(id bigserial PRIMARY KEY,actor text NOT NULL,code text NOT NULL,action text NOT NULL,detail jsonb NOT NULL,created_at timestamptz DEFAULT now())");
   for(const k of ['prescriptions','invoices','inventory','stock_movements','ai_reports','organisation_settings','payment_transactions','payment_events','automation_runs','notifications']) {await c.query(`CREATE TABLE IF NOT EXISTS ${k}(id text PRIMARY KEY,owner text NOT NULL,payload jsonb NOT NULL)`);await c.query(`CREATE INDEX IF NOT EXISTS ${k}_owner_idx ON ${k}(owner)`);}
+  await seedMedicines(c);
   const s=(await c.query('SELECT payload FROM state WHERE id=1 FOR UPDATE')).rows[0].payload;
   if(Object.hasOwn(s,'patients')||Object.hasOwn(s,'consultations'))await persist(c,s);
   const rows=JSON.parse(await readFile(new URL('../data/icd10-full-2014.json',import.meta.url),'utf8'));
@@ -39,5 +41,5 @@ export async function openStore(initial){
  const saveRecording=async(id,consultation,mime,audio)=>pool.query('INSERT INTO recordings VALUES ($1,$2,$3,$4)',[id,consultation,mime,audio]);
  const getRecording=async(id,consultation)=>(await pool.query('SELECT mime,audio FROM recordings WHERE id=$1 AND consultation=$2',[id,consultation])).rows[0];
  const deleteRecording=async(id)=>pool.query('DELETE FROM recordings WHERE id=$1',[id]);
- return {manageCatalogue:catalogue(pool,transaction),read,tx,searchCodes,lookupCode,saveRecording,getRecording,deleteRecording};
+ return {medicinePage:(s,u,q,o)=>medicinePage(pool,s,u,q,o),lookupMedicine:async code=>(await pool.query('SELECT * FROM medicine_master WHERE code=$1',[code])).rows[0],manageCatalogue:catalogue(pool,transaction),read,tx,searchCodes,lookupCode,saveRecording,getRecording,deleteRecording};
 }
