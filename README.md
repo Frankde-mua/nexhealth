@@ -44,3 +44,6 @@ Practice sidebar Maintenance opens tariff and ICD-10 tables with pagination, sea
 
 ## v0.9.0.2 billing layout and PDF
 Compact invoice grid with modal tariff/ICD lookup, selectable rows, duplicate/delete, dates, materials, narrative and line discounts. Horizontal scrolling preserves readable column widths on small screens. Materials is descriptive only (no stock movement). PDFKit generates a downloadable invoice from saved database data via an authenticated practice-only endpoint. Existing invoices can be downloaded again. PDFs are regenerated, not stored as binary files. Standard PDF fonts have limited non-Latin coverage. No tax calculation added. Run npm install to obtain PDFKit, then npm test and npm run build. Browser, PDF rendering and live database testing required before deployment.
+
+## v0.9.0.5
+Stop recording automatically uploads audio and requests clinical and structured drafts. Confirm diagnosis and plan, then select patient and consultation in Billing, review source draft and enter confirmed performed procedures one per line. Exact unique tariff descriptions prefill fees; unmatched or ambiguous lines require manual selection. Linked invoices reject duplicates. Existing AI configuration required. Browser and live API testing pending.
