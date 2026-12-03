@@ -1,3 +1,4 @@
+import {minorAt} from './safety.mjs';
 import {randomUUID} from 'node:crypto';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const text=(v,max=4000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
@@ -21,8 +22,9 @@ export function clinicalAction(s,u,a,now=new Date().toISOString()){
  }
  if(a.type==='clinical.consent'){
  check(c.status==='scheduled'||c.status==='in-progress','Consultation closed');check(['patient','guardian'].includes(a.by)&&['granted','declined','withdrawn'].includes(a.decision)&&text(a.scope,500)&&a.attested===true,'Consent details and attestation required');
- if(a.by==='guardian')check(!c.familyMemberId&&p.guardians.some(g=>g.id===a.guardianId&&g.authority==='verified'),'Verified guardian required');
- c.consents.push({by:a.by,guardianId:a.by==='guardian'?a.guardianId:null,decision:a.decision,scope:a.scope,time:now,actor:u.id});audit(c,'Consent recorded');return;
+ if(a.by==='guardian')check(!c.familyMemberId&&(p.guardians||[]).some(g=>g.id===a.guardianId&&!g.archived&&g.authority==='verified'),'Verified guardian required');
+ if(a.scope==='audio-recording-and-ai'&&a.decision==='granted'){const recipient=c.familyMemberId?(p.guardians||[]).find(g=>g.id===c.familyMemberId):p;const minor=minorAt(recipient?.dob,now);check(minor!==null,'Valid patient birth date required for recording consent');check(!minor||a.by==='guardian','Recording minors requires verified guardian consent in this preview');}
+ c.consents.push({attested:true,by:a.by,guardianId:a.by==='guardian'?a.guardianId:null,decision:a.decision,scope:a.scope,time:now,actor:u.id});audit(c,'Consent recorded');return;
  }
  if(a.type==='clinical.status'){
  const allowed={scheduled:['in-progress','cancelled'], 'in-progress':['completed','cancelled']};check(allowed[c.status]?.includes(a.status),'Invalid status transition');if(a.status==='completed')check(c.notes.some(n=>n.category==='assessment')&&c.notes.some(n=>n.category==='plan')&&a.attested===true,'Assessment, plan and practitioner attestation required');c.status=a.status;audit(c,a.status);return;
