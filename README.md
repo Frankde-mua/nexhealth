@@ -121,3 +121,6 @@ Practice invoice partial/full credits and manual completed refund recording. Ori
 
 ## v0.9.3.9 preview
 Billing includes an on-demand consolidated family statement, grouped by stored currency. Historical payment discrepancies are shown as undated reconciliation entries. No new database schema. PDF/CSV and date filtering not included.
+
+## v0.9.4.0 – System Stabilisation & Financial Reconciliation (preview)
+Read-only authenticated GET `/api/reconciliation` returns provider-owned invoice totals grouped by currency and discrepancy codes. Practice invoices and pharmacy sales are supported. Invalid amount records are flagged and excluded from totals; review issues before relying on totals. No automatic repairs or migrations. Historical partial credits without tax snapshots are reported as unknown VAT rather than reversing the full invoice. Undated records are excluded from dated reports and flagged by reconciliation. New pharmacy full credits preserve original tax amounts. 57 automated tests passed; frontend build blocked by missing React dependencies. Live database not tested. Reconciliation UI, input VAT, full tax classifications and clinical consent work remain outstanding.
