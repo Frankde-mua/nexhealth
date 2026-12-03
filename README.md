@@ -141,3 +141,9 @@ Verified provider owners can create, disable, enable and change permissions for 
 
 ## v0.9.5.0 invoice repair preview
 Manual invoices accept optional catalogue codes, with a required narrative; consultation-linked invoices still require both active codes. Billing shows validation reasons and live VAT using the same calculation as the server. VAT remains zero without a saved VAT registration number. Historical invoices are unchanged. 66 backend tests passed; frontend build blocked by missing dependencies. Live database and browser/PDF flows not verified. Production readiness is not certified.
+
+## v0.9.6.0 UAT preview
+Adds a synthetic cross-module financial regression test and manual staging acceptance checklist in docs/UAT.md. Existing runtime code is unchanged from v0.9.5.0. Run npm test and npm run build before deploying to isolated staging. Automated tests: 67 passed; manual UAT and live Neon not performed. This is not production approval.
+
+## v0.9.7.0 security hardening preview
+JSON requests now enforce a byte limit, decode UTF-8 after collecting chunks, and reject malformed JSON and non-object payloads. Authentication throttle entries expire and the map is bounded. Login rechecks account status and password hash inside the session creation transaction. Existing 67 backend tests pass; these changes have not been exercised by live HTTP acceptance tests. Frontend compilation remains blocked by missing React dependencies. No live database or independent penetration test was performed. This is not a production security sign-off. Rotate previously exposed credentials before deployment.

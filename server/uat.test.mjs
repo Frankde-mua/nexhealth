@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {operationsAction as act} from './operations.mjs';
+import {familyStatement} from './family-statements.mjs';
+import {financialReport} from './financial-export.mjs';
+import {reconcile} from './reconciliation.mjs';
+const u={id:'uat-practice',role:'practice',verified:true};
+test('UAT financial lifecycle: family invoice, payment, credit, refund, reports and isolation',()=>{
+ const s={patients:[{id:'p',owner:u.id,name:'Demo Parent',accountNumber:'PAT-UAT',guardians:[{id:'g',name:'Demo Member',memberCode:'01'}]}],organisation_settings:[{owner:u.id,currency:'ZAR',vatRate:15,vatMode:'exclusive',vatNumber:'DEMO'}]};
+ const x=act(s,u,{type:'ops.invoice',patientId:'p',familyMemberId:'g',lines:[{narrative:'Demo service',quantity:1,feeCents:35000,discountBps:0,date:'2026-12-01'}]},'2026-12-01T10:00:00Z');
+ assert.equal(x.amountCents,40250);assert.equal(x.vatCents,5250);assert.equal(x.memberCode,'01');
+ act(s,u,{type:'ops.payment',id:x.id,amountCents:40250,reference:'PAY-UAT'},'2026-12-01T11:00:00Z');
+ s.organisation_settings[0].vatRate=20;
+ const a={id:x.id,amountCents:20125,attested:true,reason:'Synthetic correction'};
+ const c=act(s,u,{...a,type:'ops.credit',reference:'CN-UAT'},'2026-12-02T10:00:00Z');assert.equal(c.vatCents,2625);
+ act(s,u,{...a,type:'ops.refund',reference:'RF-UAT'},'2026-12-03T10:00:00Z');
+ assert.equal(familyStatement(s,u,'p').groups[0].balance,0);
+ assert.deepEqual(financialReport(s,u,new URLSearchParams('kind=monthly')).rows,[['ZAR','2026-12',201.25,175,26.25,0]]);
+ assert.equal(reconcile(s,u).issues.length,0);
+ assert.throws(()=>familyStatement(s,{...u,id:'other'},'p'));
+ assert.equal(financialReport(s,{...u,id:'other'},new URLSearchParams('kind=monthly')).rows.length,0);
+});
