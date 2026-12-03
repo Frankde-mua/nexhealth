@@ -1,6 +1,6 @@
 {
   "name": "nexhealth",
-  "version": "0.9.7-0",
+  "version": "0.9.7-2",
   "private": true,
   "type": "module",
   "scripts": {
