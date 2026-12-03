@@ -95,12 +95,5 @@ Verified pharmacies can record batch counts, approve or cancel pending counts, a
 ## v0.9.3.1 - Financial reporting presentation
 Currency values are displayed in major units, with CSV exports in decimal major units and explicit currency. Reports now use summary cards, report tabs, status labels and ten-row pagination. Sales cost, outstanding and margin are derived from existing recorded amounts. No database migration or VAT changes. Stock valuation remains current; missing costs are not inferred.
 
-## v0.9.3.2 - VAT Management & Tax Invoices
-- New **Tax Settings** page (practice: Maintenance → Tax Settings; pharmacy: sidebar). Settings: VAT registered, VAT registration number, VAT percentage (default 15%, decimals to two places, 0–100), default pricing method (VAT inclusive or exclusive), with a live calculation preview that does not write to the database.
-- Settings are independent for every practice and pharmacy account. Only the verified account holder can change their own settings; platform administrators cannot.
-- Every VAT change is recorded in an audit trail (who, when, before and after) and shown on the page.
-- When VAT registered is on, new practice invoices and pharmacy sales store a VAT snapshot (rate, method, VAT number, net, VAT, gross). Invoices already issued are never recalculated; later rate or method changes only affect new transactions. PDFs for these invoices are titled TAX INVOICE and show the VAT number, amount excluding VAT, VAT and total including VAT.
-- Rounding: VAT is calculated once on the invoice total (not per line), rounded to the nearest cent. VAT-inclusive: VAT = total × rate / (100% + rate). VAT-exclusive: VAT is added on top, so the amount payable is net + VAT.
-- Providers that are not VAT registered (the default) see no change to invoices.
-- Database: two new tables (`tax_settings`, `tax_audit`) are created automatically on start-up (CREATE TABLE IF NOT EXISTS); no manual migration.
-- Verification: 48 backend tests pass (7 new for VAT). PDF rendering, TypeScript build and browser behaviour not run in the build environment (dependencies unavailable); run `npm install`, `npm test`, `npm run build`, then test on staging with fictional data.
+### v0.9.3.2 VAT and reporting
+Regional settings store VAT rate, price basis and registration number. VAT is enabled only with a registration number. Costs are assumed VAT-exclusive for profit calculations. Historical invoices are not rewritten. Pharmacy financial reports use recorded invoice, payment and credit dates; input VAT is not captured and is shown as unknown. Practice invoices also snapshot VAT, but the new report tabs are pharmacy-only. Review tax treatment before production use. Frontend build requires npm dependencies.
