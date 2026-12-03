@@ -115,3 +115,9 @@ Family member consultation selection, identity persistence, prescription linkage
 
 ## v0.9.3.7 prescription preview
 Explicit family member selection, consultation identity validation, backend UUID prescription reference persisted in existing JSONB. Existing internal draft/review workflow retained. PDF, repeats, automated billing and full VAT integration not implemented.
+
+## v0.9.3.8 preview
+Practice invoice partial/full credits and manual completed refund recording. Original VAT allocation; no payment gateway transfer. Pharmacy workflow unchanged. Separate credit note PDF and live integration not verified.
+
+## v0.9.3.9 preview
+Billing includes an on-demand consolidated family statement, grouped by stored currency. Historical payment discrepancies are shown as undated reconciliation entries. No new database schema. PDF/CSV and date filtering not included.
