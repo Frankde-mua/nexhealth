@@ -147,3 +147,6 @@ Adds a synthetic cross-module financial regression test and manual staging accep
 
 ## v0.9.7.0 security hardening preview
 JSON requests now enforce a byte limit, decode UTF-8 after collecting chunks, and reject malformed JSON and non-object payloads. Authentication throttle entries expire and the map is bounded. Login rechecks account status and password hash inside the session creation transaction. Existing 67 backend tests pass; these changes have not been exercised by live HTTP acceptance tests. Frontend compilation remains blocked by missing React dependencies. No live database or independent penetration test was performed. This is not a production security sign-off. Rotate previously exposed credentials before deployment.
+
+## 0.9.7.1 preview
+Custom organisation-owned staff groups support daily, monthly and annual aggregate turnover permissions only. Group edits revoke assigned sessions. Staff administration displays recent audit events. Financial report PDFs use landscape tables and invoice PDFs use a highlighted total and page footers. No document branding settings or clinical permissions are added. 68 backend tests passed; frontend compilation and PDF rendering are unverified because dependencies are missing. Live database not tested.
