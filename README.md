@@ -156,3 +156,6 @@ Inventory-style reusable tables added for patients, consultations, prescriptions
 
 ## v0.9.7.4 preview
 Based on v0.9.7.2. Adds read-only Month End navigation, historical control total and invoice-level age analysis with PDF/CSV exports. Undated transactions and unmatched payment histories are flagged; reconciliation compares the same dated ledger, not an independent ledger. Age uses due date where available, otherwise invoice date. No period locking or closing implemented. Invoice/report PDF palette updated and invoice line headings shaded; rendering not verified. 69 backend tests passed; frontend build blocked by missing React dependencies. No live database changes.
+
+### v0.9.7.5 partial preview
+Owner-only accounting period close/reopen, ledger snapshots and transaction-level dated ledger guard; branding colours, banking/footer on invoices and colours on financial exports. Stored in existing PostgreSQL state JSON. Closure conservatively checks all-history reconciliation. No logo upload, complete report pack or granular staff grants yet. Browser, PDF rendering and live database verification outstanding.
