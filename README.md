@@ -138,3 +138,6 @@ Prescription review rechecks active recipient and requires explicit allergy revi
 
 ### 0.9.4.4 staff preview
 Verified provider owners can create, disable, enable and change permissions for staff. Restricted staff have no clinical access; finance staff can read aggregate turnover only. Changes revoke sessions and are recorded in state.staffAudit. Staff are not full practitioners; MFA, password reset, granular clinical permissions and audit viewer remain pending. Test with fictional data.
+
+## v0.9.5.0 invoice repair preview
+Manual invoices accept optional catalogue codes, with a required narrative; consultation-linked invoices still require both active codes. Billing shows validation reasons and live VAT using the same calculation as the server. VAT remains zero without a saved VAT registration number. Historical invoices are unchanged. 66 backend tests passed; frontend build blocked by missing dependencies. Live database and browser/PDF flows not verified. Production readiness is not certified.
