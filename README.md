@@ -135,3 +135,6 @@ Financial reports menu for practices and pharmacies; date-filtered invoice, paym
 
 ## v0.9.4.3 clinical and financial preview
 Prescription review rechecks active recipient and requires explicit allergy review when recorded allergies exist. This is manual review, not drug interaction screening. Financial reports add current outstanding/refund balances with existing CSV/PDF export; clear date filters for this snapshot. No database migration. 64 backend tests passed; frontend build blocked by missing React dependencies. Live database and PDF rendering not tested. Full clinical and financial completion remains pending.
+
+### 0.9.4.4 staff preview
+Verified provider owners can create, disable, enable and change permissions for staff. Restricted staff have no clinical access; finance staff can read aggregate turnover only. Changes revoke sessions and are recorded in state.staffAudit. Staff are not full practitioners; MFA, password reset, granular clinical permissions and audit viewer remain pending. Test with fictional data.
