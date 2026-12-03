@@ -100,3 +100,18 @@ Regional settings store VAT rate, price basis and registration number. VAT is en
 
 ## v0.9.3.3 - AI Clinical & Demo Readiness Edition
 Adds editable patient demographics, medical aid, clinical history and emergency contacts in the existing patient JSONB payload (no destructive schema migration). Existing patient IDs and records are retained. Recording now stops for explicit upload or discard. Practitioner-reviewed assessment and plan are stored with the AI draft approval audit. Existing ICD-10 review, billing and VAT modules are retained. Use fictional demo data only. Configure fresh server-side OPENAI_API_KEY, CLINICAL_AI_ENABLED=true and a stable 32-byte hex RECORDING_KEY (do not replace an existing recording key). Back up Neon before deployment. No live database or AI calls were tested. Run npm install --include=dev && npm run build before deployment.
+
+### Database-backed patient accounts
+Startup adds `patients.account_number` and `patient_account_counters`. Existing JSON account numbers and historical counter high-water marks are retained. New accounts are allocated using an atomic PostgreSQL per-owner counter inside the registration transaction, and stored in both the dedicated column and compatibility JSON payload. The column is NOT NULL and unique per owner. Back up Neon before deployment. Live migration requires testing on a staging database.
+
+### Family account update
+Linked guardian/dependant profiles inherit the account holder's backend-generated account number. Member 00 is the holder; linked profiles use 01 onward. Startup migration backfills linked profiles and persists them in patient_family_members as well as the existing patient payload. Linked profiles remain nested clinical relationship records, not independently billable patients. Existing clinical and invoice references are unchanged. Back up Neon before deployment.
+
+### v0.9.3.4 family billing (partial release)
+Billing selects a linked recipient, with server-validated family identity persisted in the existing invoice JSONB payload. Payments remain invoice-specific. PDF and report data include account/member identifiers. Billing displays per-member balances by currency. Independent family clinical encounters, prescriptions, credit notes, consolidated statements and report UI columns are not included. Live PostgreSQL and frontend build require deployment validation.
+
+## v0.9.3.6 partial clinical update
+Family member consultation selection, identity persistence, prescription linkage and consultation invoice matching. Existing regional invoice VAT retained; system-wide VAT audit, minor guardian consent for linked members, and frontend build verification remain outstanding. Not production validated.
+
+## v0.9.3.7 prescription preview
+Explicit family member selection, consultation identity validation, backend UUID prescription reference persisted in existing JSONB. Existing internal draft/review workflow retained. PDF, repeats, automated billing and full VAT integration not implemented.
