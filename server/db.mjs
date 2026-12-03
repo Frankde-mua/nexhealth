@@ -35,7 +35,7 @@ export async function openStore(initial){
  });
  const load=async(c,lock)=>{const s=(await c.query('SELECT payload FROM state WHERE id=1 '+(lock?'FOR UPDATE':'FOR SHARE'))).rows[0].payload;s.patients=(await c.query('SELECT payload FROM patients')).rows.map(r=>r.payload);s.consultations=(await c.query('SELECT payload FROM consultations')).rows.map(r=>r.payload);for(const k of ['prescriptions','invoices','inventory','stock_movements','ai_reports','organisation_settings','payment_transactions','payment_events','automation_runs','notifications','suppliers','supplier_orders','pharmacy_customers','pharmacy_sales','stocktakes'])s[k]=(await c.query(`SELECT payload FROM ${k}`)).rows.map(r=>r.payload);return s};
  const read=()=>transaction(c=>load(c,false));
- const tx=fn=>transaction(async c=>{const s=await load(c,true);const out=await fn(s);await persist(c,s);return out});
+ const tx=fn=>transaction(async c=>{const s=await load(c,true);const before=new Map(s.patients.map(p=>[p.id,p.owner]));const out=await fn(s);await persist(c,s);for(const [id,owner] of before)if(!s.patients.some(p=>p.id===id))await c.query("DELETE FROM patients WHERE id=$1 AND owner=$2",[id,owner]);return out});
  const searchCodes=async q=>(await pool.query("SELECT code,description FROM icd10_codes WHERE primary_code AND NOT not_in_use AND (strpos(lower(code),$1)>0 OR strpos(lower(description),$1)>0) ORDER BY (lower(code)=$1) DESC,code LIMIT 30",[q])).rows;
  const lookupCode=async code=>(await pool.query('SELECT code,description,reference_version FROM icd10_codes WHERE code=$1 AND primary_code AND NOT not_in_use',[code])).rows[0];
  const saveRecording=async(id,consultation,mime,audio)=>pool.query('INSERT INTO recordings VALUES ($1,$2,$3,$4)',[id,consultation,mime,audio]);
