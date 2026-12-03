@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {vatTotals,financialReports} from './vat.mjs';
+test('inclusive and exclusive VAT',()=>{const c={vatRate:15,vatNumber:'123'};assert.equal(vatTotals(35000,c).vatCents,4565);assert.equal(vatTotals(35000,{...c,vatMode:'exclusive'}).amountCents,40250);assert.equal(vatTotals(35000,{}).vatCents,0)});
+test('payments and credits use transaction dates',()=>{const r=financialReports([{id:'a',issuedAt:'2026-01-01',amountCents:11500,netCents:10000,vatCents:1500,payments:[],credits:[{time:'2026-02-01',amountCents:11500}]}],d=>d.startsWith('2026-02'));assert.equal(r.daily[0].grossCents,-11500);assert.equal(r.vat[0].outputVatCents,-1500)});
