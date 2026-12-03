@@ -121,3 +121,23 @@ Practice invoice partial/full credits and manual completed refund recording. Ori
 
 ## v0.9.3.9 preview
 Billing includes an on-demand consolidated family statement, grouped by stored currency. Historical payment discrepancies are shown as undated reconciliation entries. No new database schema. PDF/CSV and date filtering not included.
+
+## v0.9.4.0 – System Stabilisation & Financial Reconciliation (preview)
+Read-only authenticated GET `/api/reconciliation` returns provider-owned invoice totals grouped by currency and discrepancy codes. Practice invoices and pharmacy sales are supported. Invalid amount records are flagged and excluded from totals; review issues before relying on totals. No automatic repairs or migrations. Historical partial credits without tax snapshots are reported as unknown VAT rather than reversing the full invoice. Undated records are excluded from dated reports and flagged by reconciliation. New pharmacy full credits preserve original tax amounts. 57 automated tests passed; frontend build blocked by missing React dependencies. Live database not tested. Reconciliation UI, input VAT, full tax classifications and clinical consent work remain outstanding.
+
+### v0.9.4.1 financial reporting preview
+Financial reports menu for practices and pharmacies; date-filtered invoice, payment, credit, refund, daybook and turnover reports, output VAT summary, reconciliation issue list, family statement exports. CSV and PDF endpoints use stored amounts. Reconciliation is all-history; date-filtered statements exclude undated entries and retain warnings. VAT report is output only, not a complete VAT return. Native XLSX, full input VAT, debtor ageing, inventory valuation, individual document exports and clinical safety remain outstanding. PDF rendering and frontend compilation require installed dependencies; live database not tested.
+
+## v0.9.4.2 safety preview
+- Recording/AI consent requires a valid DOB and explicit attestation; legacy grants must be renewed. Archived/revoked guardians cannot authorise recording. Under-18 self-consent is conservatively disabled for recording only; linked minor members cannot record until a member-specific authority workflow exists. This is a product restriction, not a statement of South African legal consent age.
+- One-hour absolute lifetime for newly issued sessions; existing sessions retain their expiry. Security headers apply globally; JSON and origin checks now cover PATCH as well as POST and other mutation methods. Production HSTS requires HTTPS deployment.
+- Clinical AI remains opt-in by environment and requires practitioner review. This preview is not POPIA certification. Use fictional data pending independent privacy/security review, operator agreements, cross-border processing assessment, retention/deletion policy, incident response, individual staff accounts, MFA and penetration testing. No live database changes performed.
+
+## v0.9.4.3 clinical and financial preview
+Prescription review rechecks active recipient and requires explicit allergy review when recorded allergies exist. This is manual review, not drug interaction screening. Financial reports add current outstanding/refund balances with existing CSV/PDF export; clear date filters for this snapshot. No database migration. 64 backend tests passed; frontend build blocked by missing React dependencies. Live database and PDF rendering not tested. Full clinical and financial completion remains pending.
+
+### 0.9.4.4 staff preview
+Verified provider owners can create, disable, enable and change permissions for staff. Restricted staff have no clinical access; finance staff can read aggregate turnover only. Changes revoke sessions and are recorded in state.staffAudit. Staff are not full practitioners; MFA, password reset, granular clinical permissions and audit viewer remain pending. Test with fictional data.
+
+## v0.9.5.0 invoice repair preview
+Manual invoices accept optional catalogue codes, with a required narrative; consultation-linked invoices still require both active codes. Billing shows validation reasons and live VAT using the same calculation as the server. VAT remains zero without a saved VAT registration number. Historical invoices are unchanged. 66 backend tests passed; frontend build blocked by missing dependencies. Live database and browser/PDF flows not verified. Production readiness is not certified.

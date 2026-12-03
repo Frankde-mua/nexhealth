@@ -1,6 +1,7 @@
+import {validRecordingConsent} from './safety.mjs';
 import {randomUUID,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 export function authorized(s,u,id){const c=(s.consultations||[]).find(c=>c.id===id&&c.owner===u.id);const p=(s.patients||[]).find(p=>p.id===c?.patientId&&p.owner===u.id&&!p.archived);if(!u.verified||u.role!=='practice'||!c||!p||(c.familyMemberId&&!(p.guardians||[]).some(g=>g.id===c.familyMemberId&&!g.archived)))throw Error('Consultation access denied');return {c,p}}
-export function recordingAllowed(s,u,id){const {c,p}=authorized(s,u,id);const consent=c.consents.filter(x=>x.scope==='audio-recording-and-ai').at(-1);if(c.status!=='in-progress'||consent?.decision!=='granted'||(consent.by==='guardian'&&!p.guardians.some(g=>g.id===consent.guardianId&&g.authority==='verified')))throw Error('Active consultation and recording/AI consent required');return c}
+export function recordingAllowed(s,u,id){const {c,p}=authorized(s,u,id);if(c.status!=='in-progress'||!validRecordingConsent(c,p))throw Error('Active consultation and current verified recording/AI consent required');return c}
 function key(){const k=Buffer.from(process.env.RECORDING_KEY||'','hex');if(k.length!==32)throw Error('Configure 32-byte RECORDING_KEY');return k}
 export function encrypt(b){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key(),iv);return Buffer.concat([iv,cipher.update(b),cipher.final(),cipher.getAuthTag()])}
 export function decrypt(b){const d=createDecipheriv('aes-256-gcm',key(),b.subarray(0,12));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(12,-16)),d.final()])}
