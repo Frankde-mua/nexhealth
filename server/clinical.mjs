@@ -11,6 +11,9 @@ export function clinicalAction(s,u,a,now=new Date().toISOString()){
  const c={id:randomUUID(),owner:u.id,patientId:p.id,at:new Date(a.at).toISOString(),mode:a.mode,reason:a.reason,status:'scheduled',notes:[],consents:[],history:[]};s.consultations.push(c);audit(c,'Scheduled');return;
  }
  const c=s.consultations.find(c=>c.id===a.id&&c.owner===u.id&&c.patientId===p.id);check(c,'Consultation not found');
+ if(a.type==='clinical.approveScribe'){
+ check(c.status==='in-progress'&&a.attested===true,'Active consultation and practitioner approval required');const d=(c.scribes||[]).find(x=>x.id===a.recordingId);check(d&&!d.approval,'Unapproved draft required');check(text(a.assessment)&&text(a.plan),'Reviewed assessment and plan required');for(const category of ['assessment','plan'])c.notes.push({id:randomUUID(),category,note:a[category],actor:u.id,time:now});d.approval={actor:u.id,time:now,assessment:a.assessment,plan:a.plan};audit(c,'AI draft reviewed and approved');return;
+ }
  if(a.type==='clinical.note'){
  check(c.status==='scheduled'||c.status==='in-progress','Consultation closed');check(['history','allergies','vitals','assessment','plan'].includes(a.category)&&text(a.note),'Valid clinical note required');c.notes.push({id:randomUUID(),category:a.category,note:a.note,actor:u.id,time:now});audit(c,'Note recorded');return;
  }
