@@ -1,7 +1,8 @@
 import {rows} from './maintenance.mjs';
 export function billingDraft(s,u,a){
- const c=(s.consultations||[]).find(x=>x.id===a.id&&x.owner===u.id&&x.patientId===a.patientId);
+ const c=(s.consultations||[]).find(x=>x.id===a.id&&x.owner===u.id&&x.patientId===a.patientId&&(x.familyMemberId||null)===(a.familyMemberId||null));
  if(!u.verified||u.role!=='practice'||!c||!['in-progress','completed'].includes(c.status)||!(s.patients||[]).some(p=>p.id===c.patientId&&p.owner===u.id&&!p.archived))throw Error('Consultation unavailable');
+ if(c.familyMemberId&&!(s.patients||[]).find(p=>p.id===c.patientId&&p.owner===u.id)?.guardians?.some(g=>g.id===c.familyMemberId&&!g.archived))throw Error('Family member unavailable');
  if((s.invoices||[]).some(x=>x.owner===u.id&&x.consultationId===c.id))throw Error('Consultation already invoiced');
  const d=c.diagnoses?.at(-1), r=c.scribes?.find(x=>x.id===d?.recordingId);
  if(!d||!r)throw Error('Confirm clinical diagnosis and plan first');

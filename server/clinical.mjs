@@ -5,12 +5,14 @@ export function clinicalView(s,u){return u.verified&&u.role==='practice'?(s.cons
 export function clinicalAction(s,u,a,now=new Date().toISOString()){
  check(u.verified&&u.role==='practice','Verified practice required');s.consultations??=[];
  const p=(s.patients||[]).find(p=>p.id===a.patientId&&p.owner===u.id&&!p.archived);check(p,'Active patient required');
+ const member=a.familyMemberId?(p.guardians||[]).find(g=>g.id===a.familyMemberId&&!g.archived):null;
+ if(a.type==='clinical.schedule')check(!a.familyMemberId||member,'Active family member required');
  const audit=(c,action)=>c.history.push({time:now,actor:u.id,action});
  if(a.type==='clinical.schedule'){
  check(typeof a.at==='string'&&Number.isFinite(Date.parse(a.at))&&/Z$|[+-]\d\d:\d\d$/.test(a.at),'Appointment time with timezone required');check(['remote','in-person'].includes(a.mode)&&text(a.reason,500),'Valid appointment details required');
- const c={id:randomUUID(),owner:u.id,patientId:p.id,at:new Date(a.at).toISOString(),mode:a.mode,reason:a.reason,status:'scheduled',notes:[],consents:[],history:[]};s.consultations.push(c);audit(c,'Scheduled');return;
+ const c={id:randomUUID(),owner:u.id,patientId:p.id,familyMemberId:member?.id||null,accountNumber:p.accountNumber,memberCode:member?.memberCode||'00',at:new Date(a.at).toISOString(),mode:a.mode,reason:a.reason,status:'scheduled',notes:[],consents:[],history:[]};s.consultations.push(c);audit(c,'Scheduled');return;
  }
- const c=s.consultations.find(c=>c.id===a.id&&c.owner===u.id&&c.patientId===p.id);check(c,'Consultation not found');
+ const c=s.consultations.find(c=>c.id===a.id&&c.owner===u.id&&c.patientId===p.id);check(c,'Consultation not found');check(!c.familyMemberId||(p.guardians||[]).some(g=>g.id===c.familyMemberId&&!g.archived),'Active family member required');
  if(a.type==='clinical.approveScribe'){
  check(c.status==='in-progress'&&a.attested===true,'Active consultation and practitioner approval required');const d=(c.scribes||[]).find(x=>x.id===a.recordingId);check(d&&!d.approval,'Unapproved draft required');check(text(a.assessment)&&text(a.plan),'Reviewed assessment and plan required');for(const category of ['assessment','plan'])c.notes.push({id:randomUUID(),category,note:a[category],actor:u.id,time:now});d.approval={actor:u.id,time:now,assessment:a.assessment,plan:a.plan};audit(c,'AI draft reviewed and approved');return;
  }
@@ -19,7 +21,7 @@ export function clinicalAction(s,u,a,now=new Date().toISOString()){
  }
  if(a.type==='clinical.consent'){
  check(c.status==='scheduled'||c.status==='in-progress','Consultation closed');check(['patient','guardian'].includes(a.by)&&['granted','declined','withdrawn'].includes(a.decision)&&text(a.scope,500)&&a.attested===true,'Consent details and attestation required');
- if(a.by==='guardian')check(p.guardians.some(g=>g.id===a.guardianId&&g.authority==='verified'),'Verified guardian required');
+ if(a.by==='guardian')check(!c.familyMemberId&&p.guardians.some(g=>g.id===a.guardianId&&g.authority==='verified'),'Verified guardian required');
  c.consents.push({by:a.by,guardianId:a.by==='guardian'?a.guardianId:null,decision:a.decision,scope:a.scope,time:now,actor:u.id});audit(c,'Consent recorded');return;
  }
  if(a.type==='clinical.status'){
