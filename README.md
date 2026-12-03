@@ -150,3 +150,6 @@ JSON requests now enforce a byte limit, decode UTF-8 after collecting chunks, an
 
 ## 0.9.7.1 preview
 Custom organisation-owned staff groups support daily, monthly and annual aggregate turnover permissions only. Group edits revoke assigned sessions. Staff administration displays recent audit events. Financial report PDFs use landscape tables and invoice PDFs use a highlighted total and page footers. No document branding settings or clinical permissions are added. 68 backend tests passed; frontend compilation and PDF rendering are unverified because dependencies are missing. Live database not tested.
+
+### v0.9.7.2 partial preview
+Inventory-style reusable tables added for patients, consultations, prescriptions, invoices, ICD submissions, staff and staff audit. Existing tariff and ICD maintenance tables retain server-side search and pagination and receive shared styling. Record actions remain in the selected detail view. Granular permissions and custom branding are unchanged from v0.9.7.1. Other card lists remain pending. Frontend compilation requires installed React dependencies; browser and Neon testing remain outstanding.
