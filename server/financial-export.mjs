@@ -10,7 +10,14 @@ export function financialReport(s,u,q){
  if(['control','age'].includes(kind))return monthEnd(s,u,kind,from,to);
  if(kind==='reconciliation'){const r=reconcile(s,u);return {title:'Financial reconciliation (all history)',columns:['Invoice','Issue'],rows:r.issues.map(x=>[x.invoiceId,x.code]),warnings:[]};}
  if(kind==='statement'){
- const r=familyStatement(s,u,q.get('id'));const rows=[];for(const g of r.groups){let opening=0;for(const x of g.rows)if(from&&x.time&&x.time.slice(0,10)<from)opening+=x.amount;let running=opening;rows.push([g.currency,'','Opening balance','','','',opening/100]);for(const x of g.rows){if((from||to)&&!within(x.time))continue;running+=x.amount;rows.push([g.currency,x.time||'Undated',x.kind,x.reference,x.code+' '+x.name,x.amount/100,running/100]);}rows.push([g.currency,'','Closing balance','','','',running/100]);}return {title:'Family statement '+r.accountNumber,columns:['Currency','Date','Type','Reference','Member','Amount','Balance'],rows,warnings:r.warnings};}
+ const mode=q.get('mode')||'full';if(!['full','summary','debits','credits'].includes(mode))throw Error('Unknown statement type');
+ const r=familyStatement(s,u,q.get('id')),rows=[],warnings=[...r.warnings];
+ for(const g of r.groups){let opening=0,running=0,debits=0,credits=0;const entries=[];
+ for(const x of g.rows){if((from||to)&&!x.time){warnings.push('Undated transaction excluded: '+x.reference);continue;}if(from&&x.time.slice(0,10)<from){opening+=x.amount;continue;}if((from||to)&&!within(x.time))continue;entries.push(x);}
+ running=opening;rows.push([g.currency,'','Opening balance','','','','',opening/100]);
+ for(const x of entries){running+=x.amount;debits+=Math.max(0,x.amount);credits+=Math.max(0,-x.amount);if(mode==='summary'||(mode==='debits'&&x.amount<=0)||(mode==='credits'&&x.amount>=0))continue;rows.push([g.currency,x.time||'Undated',x.kind,x.reference,x.code+' '+x.name,x.amount>0?x.amount/100:'',x.amount<0?-x.amount/100:'',mode==='full'?running/100:'']);}
+ rows.push([g.currency,'','Period totals','','',debits/100,credits/100,'']);rows.push([g.currency,'','Closing balance (all transactions)','','','','',running/100]);}
+ return {title:'Family statement '+r.accountNumber+' - '+mode,columns:['Currency','Date','Type','Reference','Member','Debit','Credit','Balance'],rows,warnings};}
  if(kind==='outstanding'){
  const rows=[],warnings=[];if(from||to)throw Error('Outstanding report is a current snapshot; clear date filters');
  for(const x of (s[u.role==='practice'?'invoices':'pharmacy_sales']||[]).filter(x=>x.owner===u.id)){
