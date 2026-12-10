@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {practiceProfile,savePracticeProfile,practiceSnapshot,practiceLines} from './practice-profile.mjs';
+test('practice defaults are owner-only, validated and snapshotted for documents',()=>{const u={id:'p',role:'practice',verified:true,name:'Old Name'},q={id:'q',role:'pharmacy',verified:true,name:'Pharm'};const s={users:[u,q],events:[]};const now='2026-12-10T08:00:00Z';
+assert.equal(practiceProfile(s,u).practiceName,'Old Name');assert.equal(practiceSnapshot(s,u),undefined);
+assert.throws(()=>practiceProfile(s,q),/Verified practice required/);assert.throws(()=>practiceProfile(s,{...u,verified:false}),/Verified practice required/);
+assert.throws(()=>savePracticeProfile(s,u,{practiceName:' '},now),/Practice name is required/);
+assert.throws(()=>savePracticeProfile(s,u,{practiceName:'X',email:'nope'},now),/Invalid practice email/);
+assert.throws(()=>savePracticeProfile(s,u,{practiceName:'X',telephone:'call me'},now),/Invalid telephone/);
+const saved=savePracticeProfile(s,u,{practiceName:' Sea Point Family Practice ',practiceNumber:'0123456',telephone:'021 555 0100',email:'info@seapoint.example',physicalAddress:'12 Main Road',suburb:'Sea Point',city:'Cape Town',province:'Western Cape',postalCode:'8005'},now);
+assert.equal(u.name,'Sea Point Family Practice');assert.equal(saved.practiceNumber,'0123456');assert.equal(saved.updatedAt,now);assert.ok(s.events.at(-1).message.includes('practiceNumber'));
+const snap=practiceSnapshot(s,u);assert.equal(snap.address,'12 Main Road, Sea Point, Cape Town, Western Cape, 8005');assert.equal(snap.website,undefined);
+assert.deepEqual(practiceLines(snap),['Practice no: 0123456','12 Main Road, Sea Point, Cape Town, Western Cape, 8005','Tel: 021 555 0100  ·  info@seapoint.example']);});
