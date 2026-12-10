@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {apply,view} from './network.mjs';
+test('admin can approve, hold, deactivate and reactivate providers',()=>{const admin={id:'a',role:'admin',verified:true},p={id:'p',name:'Practice',role:'practice',verified:false};const s={users:[admin,p],requests:[],events:[]};const now='2026-12-10T08:00:00Z';
+assert.equal(view(s,admin).providers[0].status,'pending');
+assert.throws(()=>apply(s,p,{type:'providerStatus',userId:'p',status:'active'},now),/Administrator required/);
+apply(s,admin,{type:'providerStatus',userId:'p',status:'on_hold',reason:'Licence documents outstanding'},now);
+assert.equal(p.verified,false);assert.equal(view(s,admin).providers[0].status,'on_hold');assert.equal(view(s,p).user.statusReason,'Licence documents outstanding');
+assert.throws(()=>apply(s,p,{type:'create',name:'Demo',strength:'Demo',location:'Cape Town',prescriptionRef:'x',required:1,urgency:'Routine',authorized:true},now),/Verified provider required/);
+assert.throws(()=>apply(s,admin,{type:'providerStatus',userId:'p',status:'inactive'},now),/Reason required/);
+assert.throws(()=>apply(s,admin,{type:'providerStatus',userId:'p',status:'deleted',reason:'x'},now),/Invalid provider status/);
+apply(s,admin,{type:'verify',userId:'p'},now);assert.equal(p.verified,true);assert.equal(p.status,'active');assert.equal(p.statusReason,undefined);const approvedAt=p.verifiedAt;
+apply(s,admin,{type:'providerStatus',userId:'p',status:'inactive',reason:'Practice closed'},now);assert.equal(p.verified,false);assert.equal(view(s,p).user.status,'inactive');
+apply(s,admin,{type:'providerStatus',userId:'p',status:'active'},'2026-12-11T08:00:00Z');assert.equal(p.verified,true);assert.equal(p.verifiedAt,approvedAt);
+assert.deepEqual(p.statusHistory.map(h=>h.to),['on_hold','active','inactive','active']);assert.ok(s.events.some(e=>e.message.startsWith('Provider reactivated')));});
+test('legacy approved providers report active status',()=>{const admin={id:'a',role:'admin',verified:true};const s={users:[admin,{id:'p',name:'Old',role:'pharmacy',verified:true}],requests:[],events:[]};assert.equal(view(s,admin).providers[0].status,'active');});
