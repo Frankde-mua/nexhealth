@@ -164,3 +164,6 @@ Statement fix: single controlled statement panel, patient-keyed reset, abortable
 
 ## v0.9.7.6 partial Transactions preview
 Practice owner transaction history, invoice PDF preview and fully allocated multi-invoice payments. Unallocated credits, journals, receipt PDFs, allocation reversals and granular permissions are not implemented. Frontend build blocked by missing dependencies.
+
+### v0.9.7.7 partial preview
+Adds owner-scoped receipt PDF reprints from committed invoice payment entries, oldest-first allocation assistance and seven-row transaction pagination. Receipt reprints reflect recorded allocations, not a separately stored original receipt. Journals, unallocated credits, reversals, sequential references and granular permissions remain pending; full allocation remains mandatory. 74 backend tests pass; frontend build blocked by missing React dependencies. PDF rendering and live database not verified.
