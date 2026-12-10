@@ -161,3 +161,9 @@ Based on v0.9.7.2. Adds read-only Month End navigation, historical control total
 Owner-only accounting period close/reopen, ledger snapshots and transaction-level dated ledger guard; branding colours, banking/footer on invoices and colours on financial exports. Stored in existing PostgreSQL state JSON. Closure conservatively checks all-history reconciliation. No logo upload, complete report pack or granular staff grants yet. Browser, PDF rendering and live database verification outstanding.
 
 Statement fix: single controlled statement panel, patient-keyed reset, abortable requests, four server-side statement modes, seven-row pagination and PDF preview. Browser testing required.
+
+## v0.9.7.6 partial Transactions preview
+Practice owner transaction history, invoice PDF preview and fully allocated multi-invoice payments. Unallocated credits, journals, receipt PDFs, allocation reversals and granular permissions are not implemented. Frontend build blocked by missing dependencies.
+
+### v0.9.7.7 partial preview
+Adds owner-scoped receipt PDF reprints from committed invoice payment entries, oldest-first allocation assistance and seven-row transaction pagination. Receipt reprints reflect recorded allocations, not a separately stored original receipt. Journals, unallocated credits, reversals, sequential references and granular permissions remain pending; full allocation remains mandatory. 74 backend tests pass; frontend build blocked by missing React dependencies. PDF rendering and live database not verified.
