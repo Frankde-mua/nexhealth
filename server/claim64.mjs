@@ -1,7 +1,9 @@
+import {validateClaim} from './claim-validation.mjs';
 // Experimental sample-derived export. Never transmit as a certified claim.
 const field=v=>{const t=String(v??'');if(/[|\r\n\x00-\x1f]/.test(t))throw Error('Invalid claim field');return t};
 const record=(type,n,values)=>{const a=Array(n).fill('');a[0]=type;for(const [i,v] of Object.entries(values))a[Number(i)]=field(v);return a.join('|')+'|'};
 export function claim64(invoice,now){
+ const errors=validateClaim(invoice,now);if(errors.length)throw Error(errors.join('; '));
  const c=invoice.claim;if(!c||!['ready','deferred'].includes(c.status))throw Error('Claim not eligible');
  if(c.method!=='SwitchOn')throw Error('Experimental Claim64 export supports SwitchOn only');
  const p=c.patient||{};const provider=c.provider||{};

@@ -1,3 +1,4 @@
+import {draftHash,existingDraft} from './claim-validation.mjs';
 import {claim64} from './claim64.mjs';
 import {claimSnapshot,claimDecision} from './claims.mjs';
 import {practiceSnapshot} from './practice-profile.mjs';
@@ -19,7 +20,7 @@ export function operationsAction(s,u,a,now=new Date().toISOString()){
  const own=k=>{const x=s[k].find(x=>x.id===a.id&&x.owner===u.id);check(x,'Record not found');return x};
  const audit=(x,action)=>x.history.push({actor:u.id,time:now,action});
  const patient=()=>{const p=(s.patients||[]).find(p=>p.id===a.patientId&&p.owner===u.id&&!p.archived);check(p,'Active patient required');return p};
- const generateClaim=x=>{if(x.claim?.status==='generated')return x;const content=claim64(x,now);x.claim.file={content,filename:'Claim64_DRAFT_'+x.id+'.txt',generatedAt:now};x.claim.status='generated';x.claim.history.push({actor:u.id,time:now,decision:'generated'});audit(x,'Experimental claim file generated');return x;};
+ const generateClaim=x=>{if(existingDraft(x))return x;const content=claim64(x,now);x.claim.file={content,filename:'Claim64_DRAFT_'+x.id+'.txt',generatedAt:now,sha256:draftHash(content)};x.claim.status='generated';x.claim.history.push({actor:u.id,time:now,decision:'generated'});audit(x,'Experimental claim file generated');return x;};
  switch(a.type){
  case 'ops.requestStock': case 'ops.issueStock': return fulfilment(s,u,a,now);
  case 'ops.prescription': {const p=patient();const c=(s.consultations||[]).find(c=>c.id===a.consultationId&&c.owner===u.id&&c.patientId===a.patientId&&['in-progress','completed'].includes(c.status));check(c,'Eligible consultation required');const member=c.familyMemberId?(p.guardians||[]).find(g=>g.id===c.familyMemberId&&!g.archived):null;check(!c.familyMemberId||member,'Active family member required');check(a.familyMemberId===undefined||(a.familyMemberId||null)===(c.familyMemberId||null),'Consultation belongs to another member');check(['medication','directions','prescriber'].every(k=>text(a[k],500))&&integer(a.quantity),'Medication, directions, quantity and prescriber required');const recipient=member||p;const prescriptionNumber='RX-'+randomUUID();return create('prescriptions',{prescriptionNumber,createdAt:now,patientDob:recipient.dob,icd10Codes:(c.diagnoses||[]).map(d=>d.code),patientId:a.patientId,consultationId:c.id,familyMemberId:member?.id||null,accountNumber:p.accountNumber,memberCode:member?.memberCode||'00',patientName:[recipient.name,recipient.profile?.surname].filter(Boolean).join(' '),medicineCode:a.medicineCode,medication:a.medication,strength:a.strength,directions:a.directions,quantity:a.quantity,prescriber:a.prescriber,status:'draft'});}
@@ -30,7 +31,7 @@ export function operationsAction(s,u,a,now=new Date().toISOString()){
  case 'ops.claimBatch': {
   check(Array.isArray(a.ids)&&a.ids.length>0&&a.ids.length<=50&&a.ids.every(id=>typeof id==='string'&&id.length<=100),'Select 1–50 claims');
   check(new Set(a.ids).size===a.ids.length,'Duplicate invoice selection');
-  return a.ids.map(id=>{const x=s.invoices.find(v=>v.id===id&&v.owner===u.id);if(!x)return {id,status:'failed',error:'Record not found'};if(x.claim?.status==='generated')return {id,status:'existing'};try{generateClaim(x);return {id,status:'generated'}}catch(e){return {id,status:'failed',error:e.message}}});
+  return a.ids.map(id=>{const x=s.invoices.find(v=>v.id===id&&v.owner===u.id);if(!x)return {id,status:'failed',error:'Record not found'};try{if(existingDraft(x))return {id,status:'existing'};generateClaim(x);return {id,status:'generated'}}catch(e){return {id,status:'failed',error:e.message}}});
  }
  case 'ops.claimDecision': {const x=own('invoices');claimDecision(x,a.decision,u.id,now);audit(x,'Claim decision: '+a.decision);return x;}
  case 'ops.credit': case 'ops.refund': {const x=own('invoices');const entry=adjustment(x,a,u.id,now);audit(x,a.type);return entry;}
