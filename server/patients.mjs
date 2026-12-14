@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const text=(v,max=160)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
-export const profileFields=['surname','identityNumber','gender','telephone','email','address','medicalAid','membershipNumber','dependantCode','allergies','chronicConditions','medicalHistory','emergencyName','emergencyContact'];
+export const profileFields=['surname','identityNumber','gender','telephone','email','address','medicalAid','patientType','medicalAidCode','medicalAidPlan','mainMemberName','mainMemberSurname','mainMemberId','memberRelationship','membershipStatus','membershipNumber','dependantCode','allergies','chronicConditions','medicalHistory','emergencyName','emergencyContact'];
 function profile(a){const out={};for(const k of profileFields){if(a[k]===undefined)continue;check(typeof a[k]==='string'&&a[k].length<=1000,'Invalid '+k);out[k]=a[k].trim()}return out}
 export function assignAccountNumbers(s){
  s.patientAccountCounters??={};
