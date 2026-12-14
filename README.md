@@ -167,3 +167,12 @@ Practice owner transaction history, invoice PDF preview and fully allocated mult
 
 ### v0.9.7.7 partial preview
 Adds owner-scoped receipt PDF reprints from committed invoice payment entries, oldest-first allocation assistance and seven-row transaction pagination. Receipt reprints reflect recorded allocations, not a separately stored original receipt. Journals, unallocated credits, reversals, sequential references and granular permissions remain pending; full allocation remains mandatory. 74 backend tests pass; frontend build blocked by missing React dependencies. PDF rendering and live database not verified.
+
+## v0.9.9.11
+Administrator Maintenance > Regional settings: independent VAT and regional configuration, audit history and licence fee preview. Date format is stored for future use; no existing documents change. Licence invoicing and payments are not included.
+
+## v0.9.9.12
+Administrator licence ledger, invoice VAT snapshots, allocated manual payments and credits, provider statement and browser print preview. Dedicated PDF documents, unallocated payments and gateway integration are not included.
+
+## v0.9.9.14
+Opt-in licence policy, grace days, provider warnings and audited temporary overrides. Selected non-clinical mutation endpoints are restricted; clinical access remains available. Partial enforcement only; review endpoint coverage before production.

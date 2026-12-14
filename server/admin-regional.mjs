@@ -1,0 +1,10 @@
+import {countries,currencies} from './regional.mjs';
+import {computeTax,defaults} from './tax.mjs';
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+const auth=u=>check(u?.role==='admin'&&u.verified&&!u.disabled,'Administrator required');
+export const adminRegionalSettings=s=>({country:'ZA',currency:'ZAR',dateFormat:'DD/MM/YYYY',...defaults,...s.adminRegionalSettings});
+export function adminRegionalView(s,u){auth(u);return {countries,currencies,settings:adminRegionalSettings(s),audit:(s.adminRegionalAudit||[]).slice(-25).reverse()}}
+export function licenceTax(s,baseCents){check(Number.isSafeInteger(baseCents)&&baseCents>=0&&baseCents<=1e11,'Invalid amount');const t=adminRegionalSettings(s);return {currency:t.currency,...(computeTax(t,baseCents)||{registered:false,vatNumber:'',vatBps:0,method:t.method,netCents:baseCents,vatCents:0,grossCents:baseCents})}}
+export function adminRegionalAction(s,u,a,now=new Date().toISOString()){
+ auth(u);check(a?.type==='settings','Unknown action');check(Object.hasOwn(countries,a.country)&&currencies.includes(a.currency),'Invalid region');check(['DD/MM/YYYY','YYYY-MM-DD','MM/DD/YYYY'].includes(a.dateFormat),'Invalid date format');check(typeof a.registered==='boolean','Invalid registration status');check(['inclusive','exclusive'].includes(a.method),'Invalid price basis');check(Number.isInteger(a.vatBps)&&a.vatBps>=0&&a.vatBps<=10000,'Invalid VAT rate');check(typeof a.vatNumber==='string','Invalid VAT number');const vatNumber=a.vatNumber.trim();check(vatNumber===''||/^[A-Za-z0-9][A-Za-z0-9 /-]{0,29}$/.test(vatNumber),'Invalid VAT number');check(!a.registered||vatNumber,'VAT registration number required');const before=adminRegionalSettings(s),after={country:a.country,currency:a.currency,dateFormat:a.dateFormat,registered:a.registered,vatNumber,vatBps:a.vatBps,method:a.method};if(Object.keys(after).some(k=>after[k]!==before[k])){s.adminRegionalSettings=after;s.adminRegionalAudit??=[];s.adminRegionalAudit.push({actor:u.id,actorName:u.name||'',time:now,before,after});}return adminRegionalView(s,u);
+}
