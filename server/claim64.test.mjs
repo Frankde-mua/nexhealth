@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {claim64} from './claim64.mjs';
+const invoice=()=>({currency:'ZAR',amountCents:1000,accountNumber:'A1',lines:[{tariffCode:'001',icdCode:'Z01.0',date:'2026-12-14',amountCents:1000}],claim:{status:'deferred',method:'SwitchOn',membershipNumber:'0001',dependantCode:'00',medicalAid:'Test',destination:'001',provider:{number:'123',name:'Test practice'},patient:{name:'Test',surname:'Patient',dob:'2000-01-01'}}});
+test('draft records and totals',()=>{const out=claim64(invoice(),'2026-12-14T10:00:00Z');assert.match(out,/^H\|64\|/);assert.match(out,/E\|64\|1\|1000\|\r\n$/);assert.match(out,/P\|00\|/)});
+test('reject missing routing and delimiters',()=>{const x=invoice();x.claim.destination='';assert.throws(()=>claim64(x,'2026-12-14T10:00:00Z'));x.claim.destination='a|b';assert.throws(()=>claim64(x,'2026-12-14T10:00:00Z'))});
