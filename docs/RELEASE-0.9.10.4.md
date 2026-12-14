@@ -1,0 +1,2 @@
+# 0.9.10.4 Advanced Medical Aid Maintenance
+Provider-local scheme and plan maintenance, status and missing routing filters, CSV export, pharmacy owner access to catalogue and EDI settings. Plans are maintained separately from patient free-text plan fields. No import, live switching, separate EDI profiles or pharmacy claim generation. Existing catalogue overrides and invoice snapshots preserved. Backend 96/98 tests passed; two existing VAT failures. Frontend syntax checked; full build unavailable without dependencies. No live database testing.

@@ -1,0 +1,3 @@
+export function daysRemaining(expires,today=new Date().toISOString().slice(0,10)){return expires?Math.round((Date.parse(expires)-Date.parse(today))/86400000):null}
+export function monitoringStatus(p,today){if(!p.licence)return 'unlicensed';const d=daysRemaining(p.licence.expires,today);if(p.licence.effectiveStatus==='active'&&d!==null&&d<0)return 'expired';if(p.licence.effectiveStatus==='active'&&!p.verified)return 'pending approval';return p.licence.effectiveStatus}
+export function matchesStatus(p,status,today){const s=monitoringStatus(p,today),d=daysRemaining(p.licence?.expires,today);return status==='all'||(status==='expiring'?s==='active'&&d!==null&&d>=0&&d<=30:s===status)}

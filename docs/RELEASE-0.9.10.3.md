@@ -1,0 +1,2 @@
+# Claims Dashboard & Management
+Practice owner Claims navigation, status counters and filters, searchable paginated invoice-linked claims, individual claim decisions, draft generation/download and history. Reuses existing authenticated operations endpoints and persistence. No migration. Pharmacy and staff dashboard integration, batch generation and electronic submission remain pending. Claim64 is experimental and must not be transmitted. Backend suite 95/97 passed; production compilation blocked by missing React dependencies; browser and live database untested.
