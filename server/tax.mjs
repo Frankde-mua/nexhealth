@@ -6,7 +6,7 @@ export const methods=['inclusive','exclusive'];
 export const defaults=Object.freeze({registered:false,vatNumber:'',vatBps:1500,method:'inclusive'});
 const auth=u=>check(u?.verified&&['practice','pharmacy'].includes(u.role),'Verified provider required');
 // Current settings for one provider. Providers that never configured VAT get the South African default rate, unregistered.
-export const taxSettings=(s,id)=>{const x=(s.tax_settings||[]).find(x=>x.owner===id);return {registered:x?.registered??defaults.registered,vatNumber:x?.vatNumber??defaults.vatNumber,vatBps:x?.vatBps??defaults.vatBps,method:x?.method??defaults.method}};
+export const taxSettings=(s,id)=>{const x=(s.tax_settings||[]).find(x=>x.owner===id);const r=regionalSettings(s,id);if(!x)return {registered:!!r.vatNumber?.trim(),vatNumber:r.vatNumber||'',vatBps:Math.round((r.vatRate??15)*100),method:r.vatMode??'inclusive'};return {registered:x?.registered??defaults.registered,vatNumber:x?.vatNumber??defaults.vatNumber,vatBps:x?.vatBps??defaults.vatBps,method:x?.method??defaults.method}};
 // Split an invoice base amount into net / VAT / gross. Returns null when the provider is not VAT registered.
 // inclusive: the amount already contains VAT (gross = base). exclusive: VAT is added on top (net = base).
 export function computeTax(t,baseCents){
@@ -34,6 +34,7 @@ export function taxAction(s,u,a,now=new Date().toISOString()){
  s.tax_settings??=[];s.tax_audit??=[];s.events??=[];
  s.tax_settings=s.tax_settings.filter(x=>x.owner!==u.id);
  s.tax_settings.push({id:u.id,owner:u.id,...next,updated:now,updatedBy:u.id});
+ const region=regionalSettings(s,u.id);s.organisation_settings??=[];s.organisation_settings=s.organisation_settings.filter(x=>x.owner!==u.id);s.organisation_settings.push({...region,id:u.id,owner:u.id,vatRate:next.vatBps/100,vatMode:next.method,vatNumber:next.registered?next.vatNumber:"",updated:now});
  s.tax_audit.push({id:randomUUID(),owner:u.id,actor:u.id,actorName:u.name||'',time:now,changes,before,after:next});
  s.events.push({actor:u.id,time:now,message:`VAT settings changed (${changes.join(', ')})`});
 }
