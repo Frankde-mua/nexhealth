@@ -1,6 +1,5 @@
 
 .env
-data/
 node_modules/
 dist/
 
@@ -12,6 +11,11 @@ dist/
 
 !data/
 data/*
+!/data/**
 !data/icd10-2014.json
 
 !data/icd10-full-2014.json
+
+backups/
+*.nxhb
+*.nxhb.partial

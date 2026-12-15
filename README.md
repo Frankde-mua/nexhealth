@@ -176,3 +176,5 @@ Administrator licence ledger, invoice VAT snapshots, allocated manual payments a
 
 ## v0.9.9.14
 Opt-in licence policy, grace days, provider warnings and audited temporary overrides. Selected non-clinical mutation endpoints are restricted; clinical access remains available. Partial enforcement only; review endpoint coverage before production.
+
+Database backup and recovery: see [v0.9.12.4 runbook](docs/RELEASE-0.9.12.4.md).
