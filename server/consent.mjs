@@ -20,6 +20,6 @@ export function requireClinicalConsent(s,u,c){
  if(c.familyMemberId)throw Error('Separate family member consent is not supported; use manual consultation');
  for(const purpose of ['audio-recording','ai-assistance']){
   const latest=(s.patientConsents||[]).findLast(r=>r.owner===u.id&&r.patientId===c.patientId&&r.purpose===purpose);
-  if(latest?.decision!=='granted')throw Error('Current patient register consent required: '+purpose);
+  if(latest?.guardianId&&!(s.patients.find(p=>p.id===c.patientId&&p.owner===u.id)?.guardians||[]).some(g=>g.id===latest.guardianId&&g.authority==='verified'&&!g.archived))throw Error('Representative authority revoked');if(latest?.consultationId&&latest.consultationId!==c.id)throw Error('Consent belongs to another consultation');if(latest?.decision!=='granted')throw Error('Current patient register consent required: '+purpose);
  }
 }
