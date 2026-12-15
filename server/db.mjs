@@ -1,3 +1,4 @@
+import {changedRows,snapshotRows} from './performance.mjs';
 import {lockedLedger,enforceLocks} from './period-controls.mjs';
 import {assignFamilyAccounts} from './patients.mjs';
 import {seedMedicines,medicinePage,createMedicine,editMedicine,setMedicinePrices} from './medicines.mjs';
@@ -12,14 +13,14 @@ export async function openStore(initial){
   const {rows}=await c.query(`INSERT INTO patient_account_counters(owner,last_number) VALUES($1,1) ON CONFLICT(owner) DO UPDATE SET last_number=patient_account_counters.last_number+1 RETURNING last_number`,[p.owner]);
   p.accountNumber='PAT'+String(rows[0].last_number).padStart(6,'0');
  };
- const persist=async(c,s)=>{
+ const persist=async(c,s,previous)=>{
   for(const p of s.patients||[])if(!p.accountNumber)await allocate(c,p);
   assignFamilyAccounts(s);
-  for(const p of s.patients||[]) await c.query('INSERT INTO patients(id,owner,name,dob,archived,payload,account_number) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,name=excluded.name,dob=excluded.dob,archived=excluded.archived,payload=excluded.payload,account_number=excluded.account_number',[p.id,p.owner,p.name,p.dob,p.archived,JSON.stringify(p),p.accountNumber]);
-  for(const x of s.consultations||[]) await c.query('INSERT INTO consultations(id,owner,patient_id,appointment_at,status,payload) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,patient_id=excluded.patient_id,appointment_at=excluded.appointment_at,status=excluded.status,payload=excluded.payload',[x.id,x.owner,x.patientId,x.at,x.status,JSON.stringify(x)]);
-  for(const k of ['prescriptions','invoices','inventory','stock_movements','ai_reports','organisation_settings','payment_transactions','payment_events','automation_runs','notifications','suppliers','supplier_orders','pharmacy_customers','pharmacy_sales','stocktakes']) for(const x of s[k]||[]) await c.query(`INSERT INTO ${k}(id,owner,payload) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload`,[x.id,x.owner,JSON.stringify(x)]);
+  for(const p of changedRows(s.patients||[],previous?.patients)) await c.query('INSERT INTO patients(id,owner,name,dob,archived,payload,account_number) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,name=excluded.name,dob=excluded.dob,archived=excluded.archived,payload=excluded.payload,account_number=excluded.account_number',[p.id,p.owner,p.name,p.dob,p.archived,JSON.stringify(p),p.accountNumber]);
+  for(const x of changedRows(s.consultations||[],previous?.consultations)) await c.query('INSERT INTO consultations(id,owner,patient_id,appointment_at,status,payload) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,patient_id=excluded.patient_id,appointment_at=excluded.appointment_at,status=excluded.status,payload=excluded.payload',[x.id,x.owner,x.patientId,x.at,x.status,JSON.stringify(x)]);
+  for(const k of ['prescriptions','invoices','inventory','stock_movements','ai_reports','organisation_settings','payment_transactions','payment_events','automation_runs','notifications','suppliers','supplier_orders','pharmacy_customers','pharmacy_sales','stocktakes']) for(const x of changedRows(s[k]||[],previous?.[k])) await c.query(`INSERT INTO ${k}(id,owner,payload) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload`,[x.id,x.owner,JSON.stringify(x)]);
   // Keep family membership queryable in PostgreSQL, without changing clinical IDs.
-  for(const p of s.patients||[]){
+  for(const p of changedRows(s.patients||[],previous?.patients)){
    for(const g of p.guardians||[])await c.query('INSERT INTO patient_family_members(owner,patient_id,account_number,member_code,id,payload) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,account_number=excluded.account_number,member_code=excluded.member_code',[p.owner,p.id,p.accountNumber,g.memberCode,g.id,JSON.stringify(g)]);
   }
   const {patients,consultations,prescriptions,invoices,inventory,stock_movements,ai_reports,organisation_settings,payment_transactions,payment_events,automation_runs,notifications,suppliers,supplier_orders,pharmacy_customers,pharmacy_sales,stocktakes,...rest}=s;await c.query('UPDATE state SET payload=$1 WHERE id=1',[JSON.stringify(rest)]);
@@ -60,7 +61,7 @@ export async function openStore(initial){
  });
  const load=async(c,lock)=>{const s=(await c.query('SELECT payload FROM state WHERE id=1 '+(lock?'FOR UPDATE':'FOR SHARE'))).rows[0].payload;s.patients=(await c.query('SELECT payload FROM patients')).rows.map(r=>r.payload);s.consultations=(await c.query('SELECT payload FROM consultations')).rows.map(r=>r.payload);for(const k of ['prescriptions','invoices','inventory','stock_movements','ai_reports','organisation_settings','payment_transactions','payment_events','automation_runs','notifications','suppliers','supplier_orders','pharmacy_customers','pharmacy_sales','stocktakes'])s[k]=(await c.query(`SELECT payload FROM ${k}`)).rows.map(r=>r.payload);return s};
  const read=()=>transaction(c=>load(c,false));
- const tx=fn=>transaction(async c=>{const s=await load(c,true);const before=new Map(s.patients.map(p=>[p.id,p.owner]));const locks=lockedLedger(s);const out=await fn(s,async()=>{for(const p of s.patients)if(!p.accountNumber)await allocate(c,p);assignFamilyAccounts(s)});enforceLocks(locks,s);await persist(c,s);for(const [id,owner] of before)if(!s.patients.some(p=>p.id===id))await c.query("DELETE FROM patients WHERE id=$1 AND owner=$2",[id,owner]);return out});
+ const tx=fn=>transaction(async c=>{const s=await load(c,true);const previous=Object.fromEntries(Object.entries(s).filter(([k,v])=>Array.isArray(v)&&v.every(x=>x&&typeof x.id==='string')).map(([k,v])=>[k,snapshotRows(v)]));const before=new Map(s.patients.map(p=>[p.id,p.owner]));const locks=lockedLedger(s);const out=await fn(s,async()=>{for(const p of s.patients)if(!p.accountNumber)await allocate(c,p);assignFamilyAccounts(s)});enforceLocks(locks,s);await persist(c,s,previous);for(const [id,owner] of before)if(!s.patients.some(p=>p.id===id))await c.query("DELETE FROM patients WHERE id=$1 AND owner=$2",[id,owner]);return out});
  const searchCodes=async q=>(await pool.query("SELECT code,description FROM icd10_codes WHERE primary_code AND NOT not_in_use AND (strpos(lower(code),$1)>0 OR strpos(lower(description),$1)>0) ORDER BY (lower(code)=$1) DESC,code LIMIT 30",[q])).rows;
  const lookupCode=async code=>(await pool.query('SELECT code,description,reference_version FROM icd10_codes WHERE code=$1 AND primary_code AND NOT not_in_use',[code])).rows[0];
  const saveRecording=async(id,consultation,mime,audio)=>pool.query('INSERT INTO recordings VALUES ($1,$2,$3,$4)',[id,consultation,mime,audio]);

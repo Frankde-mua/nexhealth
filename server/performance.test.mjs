@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {changedRows,snapshotRows} from './performance.mjs';
+test('unchanged rows skipped, nested changes and new rows retained',()=>{const rows=[{id:'a',amount:100,lines:[{fee:100}]},{id:'b',amount:200}];const before=snapshotRows(rows);assert.deepEqual(changedRows(rows,before),[]);rows[0].lines[0].fee=99;rows.push({id:'c',amount:0});assert.deepEqual(changedRows(rows,before).map(x=>x.id),['a','c']);assert.equal(changedRows(rows).length,3)});
