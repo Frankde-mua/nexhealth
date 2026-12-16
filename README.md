@@ -178,3 +178,7 @@ Administrator licence ledger, invoice VAT snapshots, allocated manual payments a
 Opt-in licence policy, grace days, provider warnings and audited temporary overrides. Selected non-clinical mutation endpoints are restricted; clinical access remains available. Partial enforcement only; review endpoint coverage before production.
 
 Database backup and recovery: see [v0.9.12.4 runbook](docs/RELEASE-0.9.12.4.md).
+
+See [v0.9.12.6.6 synthetic replay preview](docs/RELEASE-0.9.12.6.6.md).
+
+See [v0.9.12.6.7 Consent Integration & Clinical Scribe Fix](docs/RELEASE-0.9.12.6.7.md).

@@ -1,3 +1,4 @@
+import {consentAction,recordingPurposes} from './consent.mjs';
 import {minorAt} from './safety.mjs';
 import {randomUUID} from 'node:crypto';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -32,6 +33,17 @@ export function clinicalAction(s,u,a,now=new Date().toISOString(),actorId=u.id){
  check(c.status==='scheduled'||c.status==='in-progress','Consultation closed');check(['patient','guardian'].includes(a.by)&&['granted','declined','withdrawn'].includes(a.decision)&&text(a.scope,500)&&a.attested===true,'Consent details and attestation required');
  if(a.by==='guardian')check(!c.familyMemberId&&(p.guardians||[]).some(g=>g.id===a.guardianId&&!g.archived&&g.authority==='verified'),'Verified guardian required');
  if(a.scope==='audio-recording-and-ai'&&a.decision==='granted'){const recipient=c.familyMemberId?(p.guardians||[]).find(g=>g.id===c.familyMemberId):p;const minor=minorAt(recipient?.dob,now);check(minor!==null,'Valid patient birth date required for recording consent');check(!minor||a.by==='guardian','Recording minors requires verified guardian consent in this preview');}
+ // Only a fresh, explicit owner attestation can populate both patient-register scopes.
+ if(a.registerAudio===true||a.registerAi===true){
+  check(actorId===u.id&&!u.staffId&&!u.disabled&&!c.familyMemberId&&a.scope==='audio-recording-and-ai'&&a.decision==='granted'&&a.registerAudio===true&&a.registerAi===true,'Both separate register attestations by practice owner required');
+  check(a.by==='patient'?minorAt(p.dob,now)===false:(p.guardians||[]).some(g=>g.id===a.guardianId&&!g.archived&&g.authority==='verified'&&minorAt(g.dob,now)===false),'Verified adult consent authority required');
+  const evidence='Practitioner scoped attestation for consultation '+c.id;
+  for(const purpose of recordingPurposes){
+   consentAction(s,u,{action:'record',patientId:p.id,purpose,decision:'granted',authority:a.by==='guardian'?'authorised-representative':'patient',noticeVersion:'practice-scoped-v2',evidence,confirmed:true},now);
+   Object.assign(s.patientConsents.at(-1),{consultationId:c.id,guardianId:a.by==='guardian'?a.guardianId:undefined});
+  }
+  audit(c,'Separate audio and AI register consent attested');
+ }
  c.consents.push({attested:true,by:a.by,guardianId:a.by==='guardian'?a.guardianId:null,decision:a.decision,scope:a.scope,time:now,actor:actorId});audit(c,'Consent recorded');return;
  }
  if(a.type==='clinical.status'){
