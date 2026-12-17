@@ -182,3 +182,5 @@ Database backup and recovery: see [v0.9.12.4 runbook](docs/RELEASE-0.9.12.4.md).
 See [v0.9.12.6.6 synthetic replay preview](docs/RELEASE-0.9.12.6.6.md).
 
 See [v0.9.12.6.7 Consent Integration & Clinical Scribe Fix](docs/RELEASE-0.9.12.6.7.md).
+
+See [v0.9.12.6.8 Mobile Transcription & OpenAI Error Handling](docs/RELEASE-0.9.12.6.8.md).
